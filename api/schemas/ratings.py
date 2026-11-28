@@ -1,4 +1,3 @@
-from datetime import datetime
 from typing import Optional
 from pydantic import BaseModel
 
@@ -7,11 +6,12 @@ class RatingsBase(BaseModel):
     score: int
 
 class RatingsCreate(RatingsBase):
-    pass
+    customer_id: int
+    sandwich_id: int
 
-class RatingsUpdate(RatingsBase):
+class RatingsUpdate(BaseModel):
     review_text: Optional[str] = None
-    score: Optional[int] = None
+    score: int
 
 class Ratings(RatingsBase):
     id: int

@@ -20,6 +20,11 @@ def read_all(db: Session = Depends(get_db)):
     return controller.read_all(db)
 
 
+@router.get("/sandwich/{sandwich_id}")
+def read_by_sandwich(sandwich_id: int, db: Session = Depends(get_db)):
+    return controller.read_by_sandwich(db, sandwich_id=sandwich_id)
+
+
 @router.get("/{rating_id}", response_model=schema.Ratings)
 def read_one(rating_id: int, db: Session = Depends(get_db)):
     return controller.read_one(db, rating_id=rating_id)
