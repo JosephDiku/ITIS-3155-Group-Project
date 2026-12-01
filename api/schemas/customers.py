@@ -1,17 +1,17 @@
-from typing import Optional
+from typing import Optional, Literal
 from pydantic import BaseModel
 
 
 
 class CustomerBase(BaseModel):
     customer_name: Optional[str] = None
-    customer_email: str
+    customer_email: Optional[str] = None
     customer_phone: Optional[str] = None
     customer_address: Optional[str] = None
 
 
 class CustomerCreate(CustomerBase):
-    pass
+    account_type: Literal["guest", "user"]
 
 
 class CustomerUpdate(BaseModel):
@@ -21,9 +21,13 @@ class CustomerUpdate(BaseModel):
     customer_address: Optional[str] = None
 
 
-class Customer(CustomerBase):
-    id: int
-    role: Optional[str] = None
+class Customer(BaseModel):
+    id: Optional[int] = None
+    account_type: str
+    customer_name: Optional[str] = None
+    customer_email: Optional[str] = None
+    customer_phone: Optional[str] = None
+    customer_address: Optional[str] = None
 
     class ConfigDict:
         from_attributes = True

@@ -11,7 +11,7 @@ class Customer(Base):
     customer_email = Column(String(100), unique=True, nullable=False)
     customer_phone = Column(String(20))
     customer_address = Column(String(100))
-    role = Column(String(20), server_default="customer")
+    account_type = Column(String(20), nullable=False, server_default="user")
 
     # Relationship(s)
     orders = relationship("Order", back_populates="customer")

@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Optional
+from typing import Optional, Literal
 from pydantic import BaseModel
 from .order_details import OrderDetail, OrderDetailCreate
 
@@ -15,11 +15,12 @@ class OrderBase(BaseModel):
     order_tracking: Optional[int] = None
     
 
-
 class OrderCreate(BaseModel):
-    customer_id: int
+    customer_id: Optional[int] = None
+    customer_name: Optional[str] = None
     description: Optional[str] = None
     payment_info_id: Optional[int] = None
+    payment_type: Literal["cash", "card"] = "card"
     promo_id: Optional[int] = None
     order_details: list[OrderDetailCreate]
 
@@ -38,6 +39,7 @@ class Order(OrderBase):
     id: int
     order_date: Optional[datetime] = None
     payment_info_id: Optional[int] = None
+    payment_type: str
     promo_id: Optional[int] = None
     order_status: Optional[str] = None
     order_tracking: Optional[int] = None

@@ -12,7 +12,7 @@ class Order(Base):
 
     # Foreign Key(s)
     customer_id = Column(Integer, ForeignKey("customers.id"), nullable=True)
-    payment_info_id = Column(Integer, ForeignKey("payment_info.id"), nullable=False)
+    payment_info_id = Column(Integer, ForeignKey("payment_info.id"), nullable=True)
     promo_id = Column(Integer, ForeignKey("promotions.id"), nullable=True)
 
 
@@ -20,6 +20,7 @@ class Order(Base):
     order_status = Column(String(100))
     order_tracking = Column(Integer)
     description = Column(String(300))
+    payment_type = Column(String(20), nullable=False, server_default="card") 
 
     # Relationship(s)
     customer = relationship("Customer", back_populates="orders")

@@ -4,11 +4,17 @@ from ..models import customers as model
 from sqlalchemy.exc import SQLAlchemyError
 
 def create(db: Session, request):
+    if request.account_type == "guest":
+        return model.Customer(
+            account_type="guest",
+            customer_name=request.customer_name
+        )
     new_customer = model.Customer(
         customer_name=request.customer_name,
         customer_email=request.customer_email,
         customer_phone=request.customer_phone,
-        customer_address=request.customer_address
+        customer_address=request.customer_address,
+        account_type="user"
     )
 
     try:
@@ -16,6 +22,7 @@ def create(db: Session, request):
         db.commit()
         db.refresh(new_customer)
     except SQLAlchemyError as e:
+        db.rollback()
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
     return new_customer

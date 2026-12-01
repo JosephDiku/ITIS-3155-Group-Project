@@ -3,19 +3,33 @@ from fastapi import HTTPException, status, Response, Depends
 from ..models import orders as model
 from ..models import customers as customer_model
 from ..models import order_details as detail_model
+from ..models import payment_info as payment_model
 from sqlalchemy.exc import SQLAlchemyError
 
 def create(db: Session, request):
     try:
-        customer = db.query(customer_model.Customer).filter(customer_model.Customer.id == request.customer_id).first()
-        if not customer:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Customer not found!")
+        customer = None
+        customer_name = request.customer_name
+
+        if request.customer_id is not None:
+            customer = db.query(customer_model.Customer).filter(customer_model.Customer.id == request.customer_id).first()
+            if not customer:
+                raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Customer not found!")
+            customer_name = customer.customer_name
+        elif request.payment_info_id is not None:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Guests payment methods are not saved")
+
+        if request.payment_info_id is not None:
+            saved = db.query(payment_model.PaymentInfo).filter(payment_model.PaymentInfo.id == request.payment_info_id, payment_model.PaymentInfo.customer_id == customer.id).first()
+            if not saved:
+                raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Payment method not found!")
 
         new_order = model.Order(
-            customer_name=customer.customer_name,
+            customer_name=customer_name or "Guest",
             customer_id=request.customer_id,
             description=request.description,
             payment_info_id = request.payment_info_id,
+            payment_type = request.payment_type,
             promo_id = request.promo_id
         )
 
