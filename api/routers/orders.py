@@ -33,3 +33,8 @@ def update(order_id: int, request: schema.OrderUpdate, db: Session = Depends(get
 @router.delete("/{order_id}")
 def delete(order_id: int, db: Session = Depends(get_db)):
     return controller.delete(db=db, order_id=order_id)
+
+
+@router.post("/dates", response_model=list[schema.Order])
+def read_between_dates(request: schema.OrderDates, db: Session = Depends(get_db)):
+    return controller.read_between_dates(db=db, request=request)
