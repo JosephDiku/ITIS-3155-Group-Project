@@ -4,6 +4,7 @@ from fastapi import HTTPException, status, Response, Depends
 from ..models import orders as model
 from ..models import customers as customer_model
 from ..models import order_details as detail_model
+from ..models import sandwiches as sandwich_model
 from ..models import payment_info as payment_model
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -103,11 +104,21 @@ def delete(db: Session, order_id):
 def read_between_dates(db: Session, request):
     start_date = request.start_date
     end_date = request.end_date
-    print(start_date)
+    track_revenue = request.track_revenue
+    revenue = 0
     if start_date.__gt__(end_date):
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Start date cannot be greater than end date")
     try:
         result = db.query(model.Order).filter(model.Order.order_date.__ge__(start_date), model.Order.order_date.__le__(end_date)).all()
+        if track_revenue:
+            for order in result:
+                try:
+                    current_details = db.query(detail_model.OrderDetail).filter(detail_model.OrderDetail.order_id == order.id)
+                    current_sandwich = db.query(sandwich_model.Sandwich).filter(sandwich_model.Sandwich.id == current_details[0].sandwich_id)
+                except SQLAlchemyError as e:
+                    raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e))
+                revenue += current_details[0].amount * current_sandwich[0].price
+
     except SQLAlchemyError as e:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e))
-    return result
+    return result, revenue

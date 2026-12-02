@@ -51,3 +51,4 @@ class Order(OrderBase):
 class OrderDates(BaseModel):
     start_date: Optional[datetime] = None
     end_date: Optional[datetime] = None
+    track_revenue: Optional[bool] = False

@@ -35,6 +35,9 @@ def delete(order_id: int, db: Session = Depends(get_db)):
     return controller.delete(db=db, order_id=order_id)
 
 
-@router.post("/dates", response_model=list[schema.Order])
+@router.post("/dates", response_model=None)
 def read_between_dates(request: schema.OrderDates, db: Session = Depends(get_db)):
-    return controller.read_between_dates(db=db, request=request)
+    result, revenue = controller.read_between_dates(db=db, request=request)
+    if revenue > 0:
+        return f"Total Revenue: {revenue}", result
+    return result
