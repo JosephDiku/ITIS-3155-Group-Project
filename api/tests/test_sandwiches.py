@@ -148,3 +148,30 @@ def test_get_sandwich_missing_returns_404(db_session, sandwich_id):
     response = client.get(f"/sandwiches/{sandwich_id}")
 
     assert response.status_code == 404
+
+def test_read_all_sandwiches_low_calorie(db_session):
+    """Verify `GET /sandwiches/?calorie_type= low calorie` filters via `.filter().all()`."""
+    db_session.query.return_value.filter.return_value.all.return_value = [
+        make_sandwich(id=2, sandwich_name="Veggie", price=Decimal("6.50"), calories=380),
+    ]
+
+    response = client.get("/sandwiches/", params={"calorie_type": "low calorie"})
+
+    assert response.status_code == 200
+    assert len(response.json()) == 1
+    assert response.json()[0]["sandwich_name"] == "Veggie"
+    db_session.query.return_value.filter.assert_called_once()
+
+
+def test_read_all_sandwiches_non_low_calorie_including_boundary(db_session):
+    """Verify `GET /sandwiches/?calorie_type= non low calorie` includes items at or above threshold."""
+    db_session.query.return_value.filter.return_value.all.return_value = [
+        make_sandwich(id=1, sandwich_name="BLT", price=Decimal("7.99"), calories=500),
+        make_sandwich(id=3, sandwich_name="Club", price=Decimal("8.99"), calories=650),
+    ]
+
+    response = client.get("/sandwiches/", params={"calorie_type": "non low calorie"})
+
+    assert response.status_code == 200
+    assert [item["sandwich_name"] for item in response.json()] == ["BLT", "Club"]
+    db_session.query.return_value.filter.assert_called_once()

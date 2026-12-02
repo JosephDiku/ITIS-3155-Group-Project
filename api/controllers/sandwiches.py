@@ -2,7 +2,10 @@ from sqlalchemy.orm import Session
 from fastapi import HTTPException, status, Response, Depends
 from ..models import sandwiches as model
 from sqlalchemy.exc import SQLAlchemyError
+from typing import Optional
 
+#Used to filter items by if they are low calorie or not, if they are below the threshold they are considered low calorie
+Low_Calorie_Threshold = 500
 
 def create(db: Session, request):
     new_item = model.Sandwich(
@@ -21,13 +24,24 @@ def create(db: Session, request):
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
     return new_item
 
-def read_all(db: Session):
+def read_all(db: Session, calorie_type: Optional[str] = None):
     try:
-        result = db.query(model.Sandwich).all()
+        query = db.query(model.Sandwich)
+        if calorie_type == "low calorie":
+            query = query.filter(model.Sandwich.calories < Low_Calorie_Threshold)
+        elif calorie_type == "non low calorie":
+            query = query.filter(model.Sandwich.calories >= Low_Calorie_Threshold)
+        elif calorie_type is not None:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Invalid calorie_type. Use 'low calorie' or 'non low calorie'.",
+            )
+        result = query.all()
+    except HTTPException:
+        raise
     except SQLAlchemyError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
     return result
-
 
 def read_one(db: Session, sandwich_id):
     try:
