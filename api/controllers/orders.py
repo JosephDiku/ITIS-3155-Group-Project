@@ -1,4 +1,5 @@
 from sqlalchemy.orm import Session
+from sqlalchemy import DATETIME, func
 from fastapi import HTTPException, status, Response, Depends
 from ..models import orders as model
 from ..models import customers as customer_model
@@ -6,13 +7,15 @@ from ..models import order_details as detail_model
 from ..models import payment_info as payment_model
 from sqlalchemy.exc import SQLAlchemyError
 
+
 def create(db: Session, request):
     try:
         customer = None
         customer_name = request.customer_name
 
         if request.customer_id is not None:
-            customer = db.query(customer_model.Customer).filter(customer_model.Customer.id == request.customer_id).first()
+            customer = db.query(customer_model.Customer).filter(
+                customer_model.Customer.id == request.customer_id).first()
             if not customer:
                 raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Customer not found!")
             customer_name = customer.customer_name
@@ -20,7 +23,8 @@ def create(db: Session, request):
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Guests payment methods are not saved")
 
         if request.payment_info_id is not None:
-            saved = db.query(payment_model.PaymentInfo).filter(payment_model.PaymentInfo.id == request.payment_info_id, payment_model.PaymentInfo.customer_id == customer.id).first()
+            saved = db.query(payment_model.PaymentInfo).filter(payment_model.PaymentInfo.id == request.payment_info_id,
+                                                               payment_model.PaymentInfo.customer_id == customer.id).first()
             if not saved:
                 raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Payment method not found!")
 
@@ -28,9 +32,9 @@ def create(db: Session, request):
             customer_name=customer_name or "Guest",
             customer_id=request.customer_id,
             description=request.description,
-            payment_info_id = request.payment_info_id,
-            payment_type = request.payment_type,
-            promo_id = request.promo_id
+            payment_info_id=request.payment_info_id,
+            payment_type=request.payment_type,
+            promo_id=request.promo_id
         )
 
         db.add(new_order)
@@ -38,12 +42,12 @@ def create(db: Session, request):
 
         for order in request.order_details:
             new_detail = detail_model.OrderDetail(
-                order_id = new_order.id,
-                sandwich_id = order.sandwich_id,
-                amount = order.amount
+                order_id=new_order.id,
+                sandwich_id=order.sandwich_id,
+                amount=order.amount
             )
             db.add(new_detail)
-            
+
         db.commit()
         db.refresh(new_order)
 
@@ -94,3 +98,16 @@ def delete(db: Session, order_id):
     except SQLAlchemyError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+def read_between_dates(db: Session, request):
+    start_date = request.start_date
+    end_date = request.end_date
+    print(start_date)
+    if start_date.__gt__(end_date):
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Start date cannot be greater than end date")
+    try:
+        result = db.query(model.Order).filter(model.Order.order_date.__ge__(start_date), model.Order.order_date.__le__(end_date)).all()
+    except SQLAlchemyError as e:
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e))
+    return result
