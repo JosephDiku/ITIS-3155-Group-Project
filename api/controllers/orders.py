@@ -6,6 +6,8 @@ from ..models import customers as customer_model
 from ..models import order_details as detail_model
 from ..models import sandwiches as sandwich_model
 from ..models import payment_info as payment_model
+from ..models import recipes as recipes_model
+from .. models import resources as resource_model
 from sqlalchemy.exc import SQLAlchemyError
 
 
@@ -42,6 +44,18 @@ def create(db: Session, request):
         db.flush()
 
         for order in request.order_details:
+            recipes = db.query(recipes_model.Recipe).filter(recipes_model.Recipe.sandwich_id == order.sandwich_id).all()
+            if not recipes:
+                raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Recipe not found!")
+            for recipe in recipes:
+                resource = db.query(resource_model.Resource).filter(resource_model.Resource.id == recipe.resource_id).first()
+                if not resource:
+                    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Resource not found!")
+                amount = recipe.amount * order.amount
+                if amount > resource.amount:
+                    raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"Not enough {resource.item} to fulfil order!")
+                resource.amount -= amount
+
             new_detail = detail_model.OrderDetail(
                 order_id=new_order.id,
                 sandwich_id=order.sandwich_id,
@@ -99,6 +113,22 @@ def delete(db: Session, order_id):
     except SQLAlchemyError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+def update_status(db: Session, order_id, new_status):
+    try:
+        order = db.query(model.Order).filter(model.Order.id == order_id).first()
+        if not order:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Id not found!"
+            )
+        order.order_status = new_status
+        db.commit()
+        db.refresh(order)
+        return order
+    except SQLAlchemyError as e:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
 def read_between_dates(db: Session, request):

@@ -11,8 +11,7 @@ class OrderBase(BaseModel):
     description: Optional[str] = None
     payment_info_id: Optional[int] = None
     promo_id: Optional[int] = None
-    order_status: Optional[str] = None
-    order_tracking: Optional[int] = None
+    order_status: Literal["received", "ready", "delivered"] = "received"
     
 
 class OrderCreate(BaseModel):
@@ -22,7 +21,9 @@ class OrderCreate(BaseModel):
     payment_info_id: Optional[int] = None
     payment_type: Literal["cash", "card"] = "card"
     promo_id: Optional[int] = None
+    order_type: Literal["pickup", "delivery"] = "pickup"
     order_details: list[OrderDetailCreate]
+
 
 
 class OrderUpdate(BaseModel):
@@ -31,8 +32,7 @@ class OrderUpdate(BaseModel):
     description: Optional[str] = None
     payment_info_id: Optional[int] = None
     promo_id: Optional[int] = None
-    order_status: Optional[str] = None
-    order_tracking: Optional[int] = None
+    order_status: Literal["received", "ready", "delivered"] = "received"
 
 
 class Order(OrderBase):
@@ -41,9 +41,9 @@ class Order(OrderBase):
     payment_info_id: Optional[int] = None
     payment_type: str
     promo_id: Optional[int] = None
-    order_status: Optional[str] = None
-    order_tracking: Optional[int] = None
+    order_status: Literal["received", "ready", "delivered"] = "received"
     order_details: list[OrderDetail] = []
+    order_type: Literal["pickup", "delivery"] = "pickup"
 
     class ConfigDict:
         from_attributes = True

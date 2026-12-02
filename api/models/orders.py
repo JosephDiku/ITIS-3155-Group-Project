@@ -18,9 +18,9 @@ class Order(Base):
 
     order_date = Column(DATETIME, nullable=False, server_default=func.now())
     order_status = Column(String(100))
-    order_tracking = Column(Integer)
     description = Column(String(300))
-    payment_type = Column(String(20), nullable=False, server_default="card") 
+    payment_type = Column(String(20), nullable=False, server_default="card")
+    order_type = Column(String(20), nullable=False, server_default="pickup")
 
     # Relationship(s)
     customer = relationship("Customer", back_populates="orders")
