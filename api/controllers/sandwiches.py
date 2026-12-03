@@ -27,14 +27,14 @@ def create(db: Session, request):
 def read_all(db: Session, calorie_type: Optional[str] = None):
     try:
         query = db.query(model.Sandwich)
-        if calorie_type == "low calorie":
+        if calorie_type == "Low calorie":
             query = query.filter(model.Sandwich.calories < Low_Calorie_Threshold)
-        elif calorie_type == "non low calorie":
+        elif calorie_type == "High calorie":
             query = query.filter(model.Sandwich.calories >= Low_Calorie_Threshold)
         elif calorie_type is not None:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Invalid calorie_type. Use 'low calorie' or 'non low calorie'.",
+                detail="Invalid calorie_type. Use 'Low calorie' or 'High calorie'.",
             )
         result = query.all()
     except HTTPException:

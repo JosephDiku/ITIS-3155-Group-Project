@@ -18,9 +18,9 @@ def create(request: schema.SandwichCreate, db: Session = Depends(get_db)):
 
 @router.get("/", response_model=list[schema.Sandwich])
 def read_all(
-    calorie_type: Optional[Literal["low calorie", "non low calorie"]] = Query(
+    calorie_type: Optional[Literal["Low calorie", "High calorie"]] = Query(
         default=None,
-        description="Filter sandwiches by 'low calorie' (under calorie threshold) or 'non low calorie' (at or above threshold).",
+        description="Filter sandwiches by 'Low calorie' (under calorie threshold) or 'High calorie' (at or above threshold).",
     ),
     db: Session = Depends(get_db),
 ):
