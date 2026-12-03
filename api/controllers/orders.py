@@ -37,6 +37,8 @@ def create(db: Session, request):
             description=request.description,
             payment_info_id=request.payment_info_id,
             payment_type=request.payment_type,
+            order_type=request.order_type,
+            order_status="received",
             promo_id=request.promo_id
         )
 
